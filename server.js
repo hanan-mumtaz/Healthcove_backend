@@ -75,6 +75,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', require('./routes/auth'));         // Google Auth Logic
 app.use('/api/users', require('./routes/users'));       // Local Register/Login Logic
 app.use('/api/blogs', require('./routes/blogs'));       // Blog Posts
+app.use('/api/services', require('./routes/services'));  // Service Cards
 app.use('/api/appointments', require('./routes/appointments')); // Dietitian Bookings
 app.use('/api/reviews', require('./routes/reviews'));   // Patient Reviews
 

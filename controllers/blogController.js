@@ -4,12 +4,16 @@ const Blog = require('../models/Blog');
 exports.getBlogs = async (req, res) => {
   try {
     const { category, search } = req.query;
+    const publicOnly = req.query.public === 'true' || !req.user || req.user.role !== 'admin';
     let query = {};
 
+    if (publicOnly) query.status = 'Published';
     if (category && category !== "All") query.category = category;
     if (search) query.title = { $regex: search, $options: 'i' };
 
-    const blogs = await Blog.find(query).sort({ createdAt: -1 });
+    const blogs = await Blog.find(query)
+      .populate('author', 'name picture')
+      .sort({ createdAt: -1 });
     res.json(blogs);
   } catch (error) {
     res.status(500).json({ message: "Error fetching blogs" });
@@ -19,9 +23,13 @@ exports.getBlogs = async (req, res) => {
 // 2. Get Single Blog
 exports.getBlogById = async (req, res) => {
   try {
+    const publicOnly = req.query.public === 'true' || !req.user || req.user.role !== 'admin';
     const blog = await Blog.findById(req.params.id).populate('author', 'name picture');
     
     if (!blog) return res.status(404).json({ message: "Blog post not found" });
+    if (publicOnly && blog.status !== 'Published') {
+      return res.status(404).json({ message: "Blog post not found" });
+    }
     
     res.json(blog);
   } catch (error) {
