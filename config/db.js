@@ -12,7 +12,9 @@ const connectDB = async () => {
   }
 
   try {
-    connectionPromise = mongoose.connect(process.env.MONGO_URI);
+    const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
+    if (!mongoUri) throw new Error('MONGODB_URI (or MONGO_URI) is required');
+    connectionPromise = mongoose.connect(mongoUri);
     const conn = await connectionPromise;
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
     return conn;

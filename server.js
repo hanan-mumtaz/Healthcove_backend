@@ -12,6 +12,7 @@ dotenv.config();
 connectDB(); 
 
 const app = express();
+app.set('trust proxy', 1);
 
 // 1. CORS Configuration
 const frontendUrl = process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173';
@@ -41,7 +42,7 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '3mb' }));
 app.use(passport.initialize());
 
 // 2. Load Passport Configuration
@@ -56,7 +57,7 @@ require("./config/passport");
 app.get('/', (req, res) => {
   res.status(200).json({
     message: "HealthCove API is Live and Running!",
-    database: process.env.MONGODB_URI ? "Connected" : "Missing MONGODB_URI",
+    database: process.env.MONGODB_URI || process.env.MONGO_URI ? "Configured" : "Missing MONGODB_URI or MONGO_URI",
     mode: process.env.NODE_ENV || 'development',
     endpoints: {
       auth: "/api/auth (Google)",
@@ -78,6 +79,8 @@ app.use('/api/blogs', require('./routes/blogs'));       // Blog Posts
 app.use('/api/services', require('./routes/services'));  // Service Cards
 app.use('/api/appointments', require('./routes/appointments')); // Dietitian Bookings
 app.use('/api/reviews', require('./routes/reviews'));   // Patient Reviews
+app.use('/api/contact', require('./routes/contact'));
+app.use('/api/chat', require('./routes/chat'));
 
 // Static files (Warning: Vercel is read-only; ephemeral storage only)
 app.use('/uploads', express.static('uploads'));

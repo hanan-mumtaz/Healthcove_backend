@@ -42,7 +42,9 @@ exports.getApprovedReviews = async (req, res) => {
 exports.updateReviewStatus = async (req, res) => {
   try {
     const { status } = req.body;
-    await Review.findByIdAndUpdate(req.params.id, { status });
+    if (!['pending', 'approved', 'rejected'].includes(status)) return res.status(400).json({ message: 'Invalid review status' });
+    const updated = await Review.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators: true });
+    if (!updated) return res.status(404).json({ message: "Review not found" });
     res.json({ message: `Review ${status}` });
   } catch (error) {
     res.status(500).json({ message: "Update failed" });

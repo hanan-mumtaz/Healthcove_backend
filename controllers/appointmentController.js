@@ -5,8 +5,8 @@ exports.book = async (req, res) => {
   try {
     const { name, email, phone, age, healthIssue, date, time, message } = req.body;
     
-    // Security check: Use ID from token if available, otherwise from body
-    const userId = req.user ? req.user.id : req.body.userId;
+    // A guest may book without an account; only trusted token identity can link a user.
+    const userId = req.user?.id;
 
     const newAppointment = new Appointment({
       name, 
@@ -23,7 +23,7 @@ exports.book = async (req, res) => {
     await newAppointment.save();
     res.status(201).json({ success: true, message: "Consultation requested!" });
   } catch (error) {
-    res.status(500).json({ message: "Booking failed", error: error.message });
+    res.status(error.name === 'ValidationError' || error.name === 'CastError' ? 400 : 500).json({ message: "Booking failed", error: error.message });
   }
 };
 
@@ -52,10 +52,11 @@ exports.getAll = async (req, res) => {
 exports.updateStatus = async (req, res) => {
   try {
     const { status } = req.body;
+    if (!['pending', 'confirmed', 'completed', 'cancelled'].includes(status)) return res.status(400).json({ message: 'Invalid appointment status' });
     const updated = await Appointment.findByIdAndUpdate(
       req.params.id, 
       { status }, 
-      { new: true }
+      { new: true, runValidators: true }
     );
     
     if (!updated) return res.status(404).json({ message: "Appointment not found" });

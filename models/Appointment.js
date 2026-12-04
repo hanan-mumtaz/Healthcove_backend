@@ -20,7 +20,8 @@ const appointmentSchema = new mongoose.Schema(
     age: {
       type: Number,
       required: [true, "Age is required"],
-      min: [1, "Age must be valid"]
+      min: [1, "Age must be valid"],
+      max: [120, "Age must be valid"]
     },
     // 🆕 Added: Health Issue (Areej needs to know the specific problem)
     healthIssue: {
@@ -29,8 +30,9 @@ const appointmentSchema = new mongoose.Schema(
       trim: true
     },
     date: { 
-      type: String, 
-      required: [true, "Appointment date is required"] 
+      type: String,
+      required: [true, "Appointment date is required"],
+      match: [/^\d{4}-\d{2}-\d{2}$/, "Appointment date must use YYYY-MM-DD"]
     },
     time: { 
       type: String, 

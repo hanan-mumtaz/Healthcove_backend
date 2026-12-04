@@ -9,7 +9,8 @@ const userSchema = new mongoose.Schema(
       required: true, 
       unique: true, 
       trim: true, 
-      lowercase: true 
+      lowercase: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please provide a valid email address']
     },
     password: { 
       type: String,
@@ -23,6 +24,9 @@ const userSchema = new mongoose.Schema(
       default: 'client' 
     },
     picture: { type: String },
+    bio: { type: String, trim: true, maxlength: 500 },
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
   },
   { timestamps: true }
 );

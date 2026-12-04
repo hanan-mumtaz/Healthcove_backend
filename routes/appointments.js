@@ -12,7 +12,8 @@ const {
 
 // 2. Import the Middlewares (The Security)
 // We destructure these from your middleware file
-const { authMiddleware, adminMiddleware } = require('../middleware/authMiddleware');
+const { authMiddleware, adminMiddleware, optionalAuth } = require('../middleware/authMiddleware');
+const rateLimiter = require('../middleware/rateLimiter');
 
 // --- PUBLIC ROUTES ---
 
@@ -21,7 +22,7 @@ const { authMiddleware, adminMiddleware } = require('../middleware/authMiddlewar
  * @desc    Create a new appointment (Guest or Logged-in User)
  * @access  Public
  */
-router.post('/book', book);
+router.post('/book', rateLimiter({ windowMs: 15 * 60 * 1000, max: 10 }), optionalAuth, book);
 
 
 // --- PRIVATE USER ROUTES ---
