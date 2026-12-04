@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const frontendBase = () => (process.env.FRONTEND_URL || process.env.CLIENT_URL || '').replace(/\/+$/, '');
 
 const sendPasswordResetEmail = async (email, resetUrl) => {
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) throw new Error('Password reset email is not configured. Set RESEND_API_KEY and EMAIL_FROM.');
@@ -15,7 +16,7 @@ const sendPasswordResetEmail = async (email, resetUrl) => {
 exports.requestPasswordReset = async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !(process.env.FRONTEND_URL || process.env.CLIENT_URL)) {
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !frontendBase()) {
     return res.status(503).json({ message: 'Password reset is temporarily unavailable. Please try again later.' });
   }
   try {
@@ -26,7 +27,7 @@ exports.requestPasswordReset = async (req, res) => {
     user.passwordResetTokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
     user.passwordResetExpires = new Date(Date.now() + 30 * 60 * 1000);
     await user.save();
-    const origin = process.env.FRONTEND_URL || process.env.CLIENT_URL;
+    const origin = frontendBase();
     if (!origin) throw new Error('FRONTEND_URL is not configured');
     const resetUrl = `${origin.replace(/\/$/, '')}/#/reset-password?token=${rawToken}`;
     await sendPasswordResetEmail(email, resetUrl);
@@ -106,7 +107,7 @@ exports.login = async (req, res) => {
 exports.googleCallback = (req, res) => {
   try {
     if (!req.user) {
-      return res.redirect(`${process.env.FRONTEND_URL || process.env.CLIENT_URL}/#/signin?error=no_user`);
+      return res.redirect(`${frontendBase()}/#/signin?error=no_user`);
     }
 
     // Passport might nest the object differently; this check keeps it safe
@@ -116,10 +117,10 @@ exports.googleCallback = (req, res) => {
     const token = generateToken(userObj._id, userObj.role);
 
     // ✅ Redirect to the #/auth-success route for HashRouter compatibility
-    res.redirect(`${process.env.FRONTEND_URL || process.env.CLIENT_URL}/#/auth-success?token=${token}`);
+    res.redirect(`${frontendBase()}/#/auth-success?token=${token}`);
   } catch (error) {
     console.error("Google Callback Error:", error);
-    res.redirect(`${process.env.FRONTEND_URL || process.env.CLIENT_URL}/#/signin?error=server_error`);
+    res.redirect(`${frontendBase()}/#/signin?error=server_error`);
   }
 };
 
